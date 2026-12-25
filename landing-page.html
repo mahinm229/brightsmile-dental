@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrightSmile Dental — Book a Consultation</title><meta name="robots" content="noindex,nofollow">
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f4f8fb;color:#16324a}
+  .wrap{max-width:560px;margin:40px auto;padding:24px}
+  .card{background:#fff;border-radius:16px;padding:32px;box-shadow:0 8px 30px rgba(22,50,74,.12)}
+  h1{font-size:28px;margin:0 0 8px}.sub{color:#5a7186;margin:0 0 24px}
+  label{display:block;font-weight:600;margin:16px 0 6px;font-size:14px}
+  input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c9d8e4;border-radius:10px;font-size:16px}
+  button{width:100%;margin-top:24px;padding:14px;border:0;border-radius:10px;background:#0e7cc4;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  .note{font-size:12px;color:#7a8fa3;margin-top:16px}
+  #status{margin-top:16px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <h1>BrightSmile Dental</h1>
+  <p class="sub">Demo landing page — fictional clinic, fictional data only. Request a consultation and our team will contact you shortly.</p>
+  <form id="leadForm">
+    <label for="firstName">First name</label>
+    <input id="firstName" name="firstName" required>
+    <label for="lastName">Last name</label>
+    <input id="lastName" name="lastName">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required>
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" required>
+    <label for="treatment">Treatment interest</label>
+    <select id="treatment" name="treatment">
+      <option>Dental implants</option><option>Invisalign</option>
+      <option>Teeth whitening</option><option>General enquiry</option>
+    </select>
+    <label for="message">Message (optional)</label>
+    <textarea id="message" name="message" rows="3"></textarea>
+    <label style="font-weight:400"><input type="checkbox" id="consent" required style="width:auto">
+      I consent to being contacted about my enquiry.</label>
+    <button type="submit">Request consultation</button>
+    <p id="status"></p>
+    <p class="note">Demo only. Submitting posts to the n8n webhook placeholder below; replace it with your test webhook URL. No real patient data.</p>
+  </form>
+</div></div>
+<script>
+  // PLACEHOLDER: replace with the n8n test webhook URL, e.g.
+  // https://your-instance.app.n8n.cloud/webhook-test/dental-lead-intake-demo
+  const WEBHOOK_URL = "https://dfshnbi2u2d.app.n8n.cloud/webhook/dental-lead-intake-demo";
+  document.getElementById('leadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, status = document.getElementById('status');
+    const payload = {
+      firstName: f.firstName.value, lastName: f.lastName.value,
+      email: f.email.value, phone: f.phone.value,
+      treatment: f.treatment.value, message: f.message.value,
+      source: 'landing-page', ...Object.fromEntries(new URLSearchParams(location.search)),
+      consent: document.getElementById('consent').checked
+    };
+    status.textContent = 'Sending…';
+    try {
+      const r = await fetch(WEBHOOK_URL, {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+      const data = await r.json().catch(() => ({}));
+      status.textContent = r.ok
+        ? 'Thank you — enquiry received. Reference: ' + (data.leadId || 'demo')
+        : 'Please check the form: ' + ((data.errors || []).join(', ') || r.status);
+    } catch (err) {
+      status.textContent = 'Demo webhook not connected yet — set WEBHOOK_URL in the page.';
+    }
+  });
+</script>
+</body>
+</html>
